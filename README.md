@@ -1,7 +1,7 @@
 # 🔥 Wildfire Oracle
-### Live AI Dashboard — Nepal Wildfire & PM₂.₅ Intelligence
+### Nepal Wildfire & PM₂.₅ Research Prototype
 
-> A real-time research dashboard tracking wildfire hotspots and predicting PM₂.₅ air quality spikes across Nepal, powered by NASA FIRMS satellite data and Claude AI.
+> A research prototype displaying NASA FIRMS satellite hotspot detections in Nepal alongside illustrative research graphics. Not for operational alerts.
 
 **[🌐 Live Demo →](https://frabjous-custard-9d92e0.netlify.app/)**
 
@@ -15,7 +15,7 @@
 
 Wildfire Oracle is an interactive intelligence dashboard built on top of an ongoing research project studying the **spatial and temporal impact of wildfires on PM₂.₅ concentrations in Nepal (2001–2026)**.
 
-It combines satellite fire detection, aerosol reanalysis data, and an AI assistant into a single interface — making the research accessible, interactive, and live.
+The map requests satellite detections; the research graphics are separate and use fixed illustrative values.
 
 ---
 
@@ -23,10 +23,9 @@ It combines satellite fire detection, aerosol reanalysis data, and an AI assista
 
 | Feature | Description |
 |---|---|
-| 🗺 **Live Fire Map** | Real NASA VIIRS/MODIS hotspots over Nepal, updated every 10 minutes |
-| 📊 **PM₂.₅ Lag Chart** | Historical seasonal pattern showing fire–PM₂.₅ lag response |
-| 📡 **Risk Stats** | Active fire count, estimated PM₂.₅, district risk index |
-| 🧠 **Oracle AI** | Claude-powered assistant — ask anything about the data |
+| 🗺 **Live Fire Map** | NOAA-21 VIIRS detections over Nepal when the feed is available; checked every 10 minutes |
+| 📊 **PM₂.₅ Lag Chart** | Illustrative fire–PM₂.₅ lag plot with fixed values |
+| 📡 **Data status** | Detection count and latest observation timestamp; no operational risk or live PM₂.₅ estimate |
 | ⚡ **Auto-refresh** | Dashboard refreshes live fire data every 10 minutes |
 
 ---
@@ -35,7 +34,7 @@ It combines satellite fire detection, aerosol reanalysis data, and an AI assista
 
 | Source | What it provides |
 |---|---|
-| [NASA FIRMS](https://firms.modaps.eosdis.nasa.gov/) | VIIRS SNPP · Active fire detections (last 7 days) |
+| [NASA FIRMS](https://firms.modaps.eosdis.nasa.gov/) | NOAA-21 VIIRS near-real-time hotspot detections (last 7 days) |
 | [MERRA-2](https://gmao.gsfc.nasa.gov/reanalysis/MERRA-2/) | Aerosol reanalysis · PM₂.₅ estimation |
 | [MODIS](https://modis.gsfc.nasa.gov/) | Historical fire radiative power (FRP) |
 
@@ -59,43 +58,22 @@ This dashboard is built alongside a research paper:
 
 ---
 
-## How to Run Locally
+## Local testing and Netlify deployment
 
-This is a **single static HTML file** — no build step, no dependencies to install.
+- The map uses the same-origin Netlify function at `/.netlify/functions/firms`.
+- Set a **new** NASA FIRMS MAP_KEY as the server-side `FIRMS_MAP_KEY` environment variable in Netlify (Functions scope). Request a new key and retire the old one through NASA FIRMS; removing an exposed value from current files does not remove it from Git history.
+- Use a currently supported Netlify Node runtime (Node 22 or newer is recommended) and deploy with Netlify Functions enabled. For local manual testing, use Netlify Dev with the variable supplied privately. Do not commit it or embed it in HTML.
+- GitHub Pages or another static-only host can display the prototype, but will show **Live data unavailable** unless it provides a compatible same-origin server-side function.
+- Run the fixture tests with `node --test tests/firms.test.cjs`. Test production with the new key and check a real detection timestamp before calling the map live.
 
-```bash
-git clone https://github.com/nabinpandey16/wildfire-oracle.git
-cd wildfire-oracle
-# Just open index.html in your browser
-open index.html
-```
-
-For live NASA FIRMS data, the API key is already embedded. To use your own:
-1. Get a free key at [firms.modaps.eosdis.nasa.gov/api](https://firms.modaps.eosdis.nasa.gov/api/)
-2. Replace `FIRMS_KEY` in `index.html`
-
----
-
-## Deploy to GitHub Pages
-
-```bash
-git add .
-git commit -m "🔥 Wildfire Oracle dashboard"
-git push origin main
-# Then: Repo Settings → Pages → Source: main → / (root)
-```
-
-Live at: `https://nabinpandey16.github.io/wildfire-oracle`
-
----
+NASA satellite detection records are not a count of unique fires or a public-safety forecast. A feed with no detections does not establish coverage or the absence of fires. The UI flags feeds with no recent detection (72-hour cutoff); that cutoff is a conservative display rule, not a claim about satellite coverage. The fixed chart values are illustrative. No live PM₂.₅ or risk estimate is provided.
 
 ## Tech Stack
 
 - **Leaflet.js** — interactive map
 - **Chart.js** — time-series visualization
 - **NASA FIRMS API** — live satellite fire data
-- **Claude API (Anthropic)** — AI assistant layer
-- Vanilla HTML/CSS/JS — zero framework, fully static
+- Vanilla HTML/CSS/JS and a Netlify function
 
 ---
 

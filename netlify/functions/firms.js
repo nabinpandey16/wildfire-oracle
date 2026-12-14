@@ -1,49 +1,29 @@
-exports.handler = async () => {
-  const KEY = '057710348201925b4736c54936a012e8';
-  const url = `https://firms.modaps.eosdis.nasa.gov/api/country/csv/${KEY}/VIIRS_SNPP_NRT/NPL/7`;
+const SOURCE = 'VIIRS_NOAA21_NRT';
+const REQUIRED = ['latitude','longitude','frp','acq_date','acq_time'];
 
+exports.handler = async function(event) {
+  const reply = (statusCode, body) => ({
+    statusCode, headers: {
+      'Content-Type': 'text/plain; charset=utf-8',
+      'Cache-Control': statusCode === 200 ? 'public, max-age=300' : 'no-store'
+    }, body
+  });
+  if (event.httpMethod !== 'GET') return reply(405, 'Method not allowed');
+  const key = process.env.FIRMS_MAP_KEY?.trim();
+  if (!key) return reply(503, 'Live data unavailable');
   try {
-    const res = await fetch(url, {
-      headers: {
-        'Accept': 'text/csv,text/plain,*/*',
-        'User-Agent': 'VayuOracle/1.0 (Nepal Wildfire Research Dashboard)'
-      }
-    });
-
+    const endpoint = 'https://firms.modaps.eosdis.nasa.gov/api/country/csv/' +
+      encodeURIComponent(key) + '/' + SOURCE + '/NPL/7';
+    const res = await fetch(endpoint, {signal: AbortSignal.timeout(8000)});
+    if (!res.ok) return reply(502, 'Live data unavailable');
     const csv = await res.text();
-
-    // If NASA returned an error page or empty
-    if (!res.ok) {
-      return {
-        statusCode: 502,
-        headers: { 'Access-Control-Allow-Origin': '*' },
-        body: `NASA FIRMS error: HTTP ${res.status}`
-      };
+    const fields = csv.trim().split(/\r?\n/, 1)[0].split(',')
+      .map(s => s.trim().replace(/^"|"$/g,''));
+    if (!REQUIRED.every(field => fields.includes(field))) {
+      return reply(502, 'Live data unavailable');
     }
-
-    if (csv.trim().startsWith('<') || csv.trim().length === 0) {
-      return {
-        statusCode: 502,
-        headers: { 'Access-Control-Allow-Origin': '*' },
-        body: `NASA returned non-CSV response: ${csv.substring(0, 200)}`
-      };
-    }
-
-    return {
-      statusCode: 200,
-      headers: {
-        'Access-Control-Allow-Origin': '*',
-        'Content-Type': 'text/plain',
-        'Cache-Control': 'public, max-age=600'
-      },
-      body: csv
-    };
-
-  } catch (err) {
-    return {
-      statusCode: 500,
-      headers: { 'Access-Control-Allow-Origin': '*' },
-      body: `Fetch error: ${err.message}`
-    };
+    return reply(200, csv);
+  } catch {
+    return reply(502, 'Live data unavailable');
   }
 };

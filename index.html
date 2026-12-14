@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Vayu Oracle — Nepal Wildfire &amp; PM2.5 Intelligence</title>
+<title>Vayu Oracle — Nepal Wildfire &amp; PM2.5 Research Prototype</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
@@ -266,15 +266,14 @@
     <div class="logo-mark">V</div>
     <div>
       <div class="logo-name">Vayu <span>Oracle</span></div>
-      <div class="logo-sub">Nepal Wildfire &amp; PM2.5 Intelligence</div>
+      <div class="logo-sub">Nepal Wildfire &amp; PM2.5 Research Prototype</div>
     </div>
   </div>
   <div class="hdr-right">
     <span>MODIS &middot; VIIRS &middot; MERRA-2</span>
     <span>Nepal &middot; 2001&ndash;<span id="hdr-year"></span></span>
     <div class="live-pill">
-      <div class="live-dot"></div>
-      NASA FIRMS &middot; <span id="hdr-time">--:--</span>
+      Local clock &middot; <span id="hdr-time">--:--</span>
     </div>
   </div>
 </header>
@@ -282,29 +281,29 @@
 <!-- STATS -->
 <div class="stats-bar">
   <div class="stat">
-    <div class="stat-lbl">Active Fires (7d)</div>
+    <div class="stat-lbl">Hotspot Detections (7d)</div>
     <div class="stat-val cd" id="s-fires">--</div>
     <div class="stat-note">Nepal FIRMS hotspots</div>
   </div>
   <div class="stat">
-    <div class="stat-lbl">Est. PM2.5 Today</div>
+    <div class="stat-lbl">Live PM2.5</div>
     <div class="stat-val cw" id="s-pm25">--</div>
-    <div class="stat-note">ug/m3 &middot; MERRA-2 model</div>
+    <div class="stat-note">Not available in this prototype</div>
   </div>
   <div class="stat">
-    <div class="stat-lbl">Pre-monsoon Avg</div>
+    <div class="stat-lbl">Example: Pre-monsoon Avg</div>
     <div class="stat-val cd">96.4</div>
     <div class="stat-note">ug/m3 &middot; Mar&ndash;May peak</div>
   </div>
   <div class="stat">
-    <div class="stat-lbl">Monsoon Avg</div>
+    <div class="stat-lbl">Example: Monsoon Avg</div>
     <div class="stat-val cs">29.1</div>
     <div class="stat-note">ug/m3 &middot; Jun&ndash;Sep low</div>
   </div>
   <div class="stat">
-    <div class="stat-lbl">3-Day Risk</div>
-    <div class="stat-val cd" id="s-risk">HIGH</div>
-    <div class="stat-note">Predicted PM2.5 spike</div>
+    <div class="stat-lbl">Fire Risk Forecast</div>
+    <div class="stat-val cd" id="s-risk">—</div>
+    <div class="stat-note">Not available in this prototype</div>
   </div>
 </div>
 
@@ -317,17 +316,18 @@
     <div class="map-legend">
       <h4>Layer Legend</h4>
       <div class="leg-row"><div class="leg-dot" style="background:#ff2244"></div><span>High intensity (&gt;50 MW FRP)</span></div>
-      <div class="leg-row"><div class="leg-dot" style="background:#ff8800"></div><span>Moderate (15&ndash;50 MW)</span></div>
-      <div class="leg-row"><div class="leg-dot" style="background:#ffdd00"></div><span>Low (&lt;15 MW)</span></div>
-      <div class="leg-row"><div class="leg-dot" style="background:rgba(0,212,255,0.55)"></div><span>PM2.5 risk zone</span></div>
+      <div class="leg-row"><div class="leg-dot" style="background:#ff8800"></div><span>Moderate (&gt;15&ndash;50 MW)</span></div>
+      <div class="leg-row"><div class="leg-dot" style="background:#ffdd00"></div><span>Low (&le;15 MW)</span></div>
+
       <hr style="border-color:#1a2538;margin:0.4rem 0">
-      <div style="font-size:0.53rem;color:#3a5a6a;line-height:1.5">Source: NASA FIRMS API<br>PM2.5 overlay estimated via FRP</div>
+      <div style="font-size:0.53rem;color:#3a5a6a;line-height:1.5">Source: NASA FIRMS &middot; NOAA-21 VIIRS<br>Not for operational alerts</div>
     </div>
-    <div id="map-notice" class="map-notice" style="display:none"></div>
+    <div id="map-notice" class="map-notice" role="status" style="display:none"></div>
   </div>
 
   <!-- ANALYTICS PANEL -->
   <div class="right-panel">
+    <div class="panel-block"><div class="block-title">Illustrative research graphics</div><p>Fixed values for demonstration, not live observations or verified research results.</p></div>
 
     <!-- 1. Seasonal PM2.5 + Fire -->
     <div class="panel-block">
@@ -343,7 +343,7 @@
           <div class="season-label">Pre-monsoon</div>
           <div class="season-val cd">96.4</div>
           <div class="season-sub">ug/m3 avg &middot; Mar&ndash;May</div>
-          <div class="season-sub" style="margin-top:0.4rem;color:var(--danger)">3.3x above WHO guideline</div>
+
         </div>
         <div class="season-card" style="border-color:rgba(0,232,122,0.3)">
           <div class="season-label">Monsoon</div>
@@ -474,112 +474,98 @@ function tick(){
 }
 
 // ── MAP ───────────────────────────────────────────────────────────────────────
-var map = L.map('map',{center:[28.1,84.2],zoom:7,zoomControl:true,attributionControl:false});
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18}).addTo(map);
+var map = L.map('map',{center:[28.1,84.2],zoom:7,zoomControl:true,attributionControl:true});
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'&copy; OpenStreetMap contributors'}).addTo(map);
 
-var NEPAL={minLat:26.3,maxLat:30.4,minLng:80.0,maxLng:88.2};
 var COL={high:'#ff2244',moderate:'#ff8800',low:'#ffdd00'};
 var RAD={high:17,moderate:12,low:8};
+var detections=L.layerGroup().addTo(map);
+var MAX_AGE=72*60*60*1000;
+var FIRMS_SOURCE='NASA FIRMS · NOAA-21 VIIRS';
 
-var FALLBACK=[
-  {lat:27.6,lng:84.4,frp:72,intensity:'high'},
-  {lat:28.1,lng:81.3,frp:85,intensity:'high'},
-  {lat:27.5,lng:83.5,frp:28,intensity:'moderate'},
-  {lat:28.5,lng:83.7,frp:61,intensity:'high'},
-  {lat:27.9,lng:85.1,frp:12,intensity:'low'},
-  {lat:27.1,lng:85.9,frp:55,intensity:'high'},
-  {lat:27.8,lng:82.2,frp:66,intensity:'high'},
-  {lat:28.0,lng:82.8,frp:22,intensity:'moderate'},
-  {lat:26.9,lng:87.3,frp:18,intensity:'moderate'},
-  {lat:28.3,lng:84.9,frp:30,intensity:'moderate'},
-];
+function parseFIRMS(csv,now){
+  var lines=csv.trim().split(/\r?\n/);
+  var fields=lines.shift().split(',').map(function(s){return s.trim().replace(/^"|"$/g,'');});
+  var cols=['latitude','longitude','frp','acq_date','acq_time'];
+  if(cols.some(function(k){return fields.indexOf(k)<0;})) throw new Error('Invalid FIRMS CSV');
+  return lines.filter(function(s){return s.trim();}).map(function(row){
+    var cells=row.split(',').map(function(s){return s.trim().replace(/^"|"$/g,'');});
+    function val(k){return cells[fields.indexOf(k)]||'';}
+    var lat=Number(val('latitude')),lng=Number(val('longitude')),frp=Number(val('frp'));
+    var day=val('acq_date'),t=val('acq_time').padStart(4,'0');
+    var stamp=day+'T'+t.slice(0,2)+':'+t.slice(2)+':00.000Z';
+    var seen=Date.parse(stamp);
+    if(cells.length!==fields.length||!val('latitude')||!val('longitude')||
+       !val('frp')||!/^[0-9]{1,4}$/.test(val('acq_time'))||
+       !Number.isFinite(lat)||Math.abs(lat)>90||!Number.isFinite(lng)||Math.abs(lng)>180||
+       !Number.isFinite(frp)||frp<0||!Number.isFinite(seen)||
+       new Date(seen).toISOString()!==stamp||seen>now+5*60*1000||
+       seen<now-8*24*60*60*1000) throw new Error('Invalid FIRMS observation');
+    return {lat:lat,lng:lng,frp:frp,seen:seen,intensity:frp>50?'high':frp>15?'moderate':'low'};
+  });
+}
 
-function parseFIRMS(csv){
-  var lines=csv.trim().split('\n'), h=lines[0].split(',');
-  var li=h.indexOf('latitude'), lo=h.indexOf('longitude'), lf=h.indexOf('frp');
-  return lines.slice(1).map(function(l){
-    var c=l.split(','), lat=parseFloat(c[li]), lng=parseFloat(c[lo]), frp=parseFloat(c[lf])||0;
-    if(isNaN(lat)||isNaN(lng)) return null;
-    if(lat<NEPAL.minLat||lat>NEPAL.maxLat||lng<NEPAL.minLng||lng>NEPAL.maxLng) return null;
-    return {lat:lat,lng:lng,frp:frp,intensity:frp>50?'high':frp>15?'moderate':'low'};
-  }).filter(Boolean);
+function setNotice(msg,state){
+  var el=document.getElementById('map-notice');
+  el.style.display='block';
+  el.style.color=state==='ok'?'#00e87a':state==='pending'?'#00d4ff':'#f5a623';
+  el.style.background='rgba(8,16,24,0.95)';
+  el.style.borderColor=el.style.color;
+  el.textContent=msg;
+}
+
+function clearLive(){
+  detections.clearLayers();
+  ['s-fires','s-risk','s-pm25'].forEach(function(id){
+    var el=document.getElementById(id);
+    el.textContent='—';
+    el.className='stat-val';
+  });
 }
 
 function plotFires(fires){
   fires.forEach(function(f){
     L.circleMarker([f.lat,f.lng],{
-      radius:RAD[f.intensity],fillColor:COL[f.intensity],
-      color:'transparent',fillOpacity:0.82,weight:0
-    }).addTo(map).bindPopup(
-      '<div style="font-family:Space Mono,monospace;font-size:0.68rem;color:#dde4ed;background:#0b0f1a;padding:0.5rem;border-radius:6px;min-width:150px;">'+
-      '<div style="color:'+COL[f.intensity]+';font-weight:700;margin-bottom:0.28rem;">Live Hotspot</div>'+
-      '<div>FRP: <b>'+f.frp.toFixed(1)+' MW</b></div>'+
-      '<div>Class: <b>'+f.intensity.toUpperCase()+'</b></div>'+
-      '<div style="margin-top:0.28rem;color:#4a6275;font-size:0.56rem;">NASA VIIRS SNPP &middot; 7-day window</div></div>'
+      radius:RAD[f.intensity],fillColor:COL[f.intensity],color:'transparent',fillOpacity:0.82
+    }).addTo(detections).bindPopup(
+      '<strong>Satellite hotspot detection</strong><br>FRP: '+f.frp.toFixed(1)+' MW<br>'+
+      FIRMS_SOURCE+'<br>Observed: '+new Date(f.seen).toUTCString()
     );
   });
-
-  var hi=fires.filter(function(f){return f.intensity==='high';}).length;
   document.getElementById('s-fires').textContent=fires.length;
-  document.getElementById('s-risk').textContent=hi>10?'EXTREME':hi>5?'HIGH':hi>2?'MODERATE':'LOW';
-  document.getElementById('s-risk').className='stat-val '+(hi>5?'cd':hi>2?'cw':'cs');
-
-  var avgFRP=fires.reduce(function(s,f){return s+f.frp;},0)/(fires.length||1);
-  document.getElementById('s-pm25').textContent=(35+avgFRP*0.8+hi*2.5).toFixed(1);
-
-  fires.filter(function(f){return f.intensity==='high';}).forEach(function(f){
-    L.circle([f.lat,f.lng],{radius:50000,fillColor:'#00d4ff',color:'transparent',fillOpacity:0.07}).addTo(map);
-  });
 }
 
-function setNotice(msg,color,bg,border){
-  var el=document.getElementById('map-notice');
-  el.style.display='block'; el.style.color=color;
-  el.style.background=bg; el.style.borderColor=border;
-  el.textContent=msg;
-}
-
-function loadFIRMS(){
-  setNotice('Fetching live NASA FIRMS data...','#00d4ff','rgba(0,212,255,0.08)','rgba(0,212,255,0.25)');
-  // Smart routing: Netlify function (Netlify hosting) or direct NASA API (GitHub Pages / other)
-  var isNetlify = window.location.hostname.includes('netlify');
-  var KEY = '057710348201925b4736c54936a012e8';
-  // country endpoint: cleaner, no bbox needed, Nepal = NPL
-  var firmsUrl = 'https://firms.modaps.eosdis.nasa.gov/api/country/csv/'+KEY+'/VIIRS_SNPP_NRT/NPL/7';
-  var fetchUrl = isNetlify ? '/.netlify/functions/firms' : firmsUrl;
-
-  fetch(fetchUrl)
-    .then(function(r){
-      if(!r.ok) throw new Error('HTTP '+r.status);
-      return r.text();
-    })
-    .then(function(text){
-      // Handle case where NASA returns HTML error page instead of CSV
-      if(text.trim().startsWith('<')) throw new Error('non-CSV response');
-      return text;
-    })
-    .then(function(csv){
-      var fires=parseFIRMS(csv);
-      if(fires.length===0){
-        // Real data loaded — genuinely no fires right now (common post-monsoon / off-season)
-        setNotice('Live data loaded. No active fire hotspots detected in Nepal in the past 7 days.','#00e87a','rgba(0,232,122,0.08)','rgba(0,232,122,0.25)');
-        document.getElementById('s-fires').textContent='0';
-        document.getElementById('s-risk').textContent='LOW';
-        document.getElementById('s-risk').className='stat-val cs';
-        document.getElementById('s-pm25').textContent='24.8';
-        setTimeout(function(){document.getElementById('map-notice').style.display='none';},8000);
-      } else {
-        plotFires(fires);
-        setNotice('NASA FIRMS live data &middot; '+fires.length+' hotspots &middot; '+new Date().toUTCString(),'#00e87a','rgba(0,232,122,0.08)','rgba(0,232,122,0.25)');
-        setTimeout(function(){document.getElementById('map-notice').style.display='none';},7000);
-      }
-    })
-    .catch(function(e){
-      console.error('FIRMS fetch failed:', e.message, 'URL tried:', fetchUrl);
-      setNotice('Live fetch failed ('+e.message+'). Showing representative data.','#f5a623','rgba(245,166,35,0.08)','rgba(245,166,35,0.25)');
-      // Show fallback data so stats are never blank
-      plotFires(FALLBACK);
-    });
+var firmsBusy=false;
+async function loadFIRMS(){
+  if(firmsBusy) return;
+  firmsBusy=true;
+  clearLive();
+  setNotice('Checking NASA FIRMS for recent observations…','pending');
+  var controller=new AbortController();
+  var timeout=setTimeout(function(){controller.abort();},12000);
+  try {
+    var res=await fetch('/.netlify/functions/firms',{signal:controller.signal,cache:'no-store'});
+    if(!res.ok) throw new Error('FIRMS unavailable');
+    var body=await res.text(),now=Date.now(),fires=parseFIRMS(body,now);
+    if(!fires.length){
+      setNotice('Live data unavailable: NASA FIRMS returned no detections. Satellite coverage could not be verified.','warn');
+      return;
+    }
+    var latest=fires.reduce(function(a,f){return Math.max(a,f.seen);},0);
+    if(now-latest>MAX_AGE){
+      setNotice('Live data unavailable: newest detection is older than 72 hours ('+new Date(latest).toUTCString()+').','warn');
+      return;
+    }
+    plotFires(fires);
+    setNotice(FIRMS_SOURCE+' | 7-day window | Latest detection: '+new Date(latest).toUTCString()+
+      ' | Checked: '+new Date(now).toUTCString()+'. Detections are not a risk rating.','ok');
+  } catch(e) {
+    clearLive();
+    setNotice('Live data unavailable. No example data, risk rating or PM₂.₅ estimate is shown.','warn');
+  } finally {
+    clearTimeout(timeout);
+    firmsBusy=false;
+  }
 }
 
 setInterval(function(){loadFIRMS();tick();},600000);
@@ -736,4 +722,9 @@ new Chart(document.getElementById('chart-trend').getContext('2d'),{
     '<div class="risk-name">'+d.name+'</div>'+
     '<div class="risk-track"><div class="risk-fill" style="width:0%;background:'+d.color+'" data-t="'+d.risk+'"></div></div>'+
     '<div class="risk-num">'+d.risk+'</div>';
-  document.
+  document.getElementById('risk-meter').appendChild(el);
+  el.querySelector('.risk-fill').style.width=d.risk+'%';
+});
+</script>
+</body>
+</html>
